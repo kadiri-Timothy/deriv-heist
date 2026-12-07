@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DERIV HEIST — Live Analysis</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --card: #ffffff;
+    --soft: #f6f8fb;
+    --line: #dce3ec;
+    --text: #142033;
+    --muted: #64748b;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --indigo: #4f46e5;
+    --amber: #d97706;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .title { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .dot.live { background: var(--green); }
+  .dot.err { background: var(--red); }
+
+
+  .website-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .bot-launch {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 0;
+    background: #142033;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .2px;
+  }
+  .bot-launch:active { opacity: .86; }
+  .website-hint {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  .wrap { max-width: 780px; margin: auto; padding: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  select, input, button {
+    width: 100%;
+    border-radius: 10px;
+    font: inherit;
+    padding: 11px 12px;
+    outline: none;
+  }
+  select, input {
+    background: var(--soft);
+    color: var(--text);
+    border: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .box {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px;
+    text-align: center;
+  }
+  .box small { display: block; font-size: 11px; color: var(--muted); }
+  .box strong { display: block; font-size: 18px; font-weight: 900; margin-top: 2px; }
+
+  .scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scan-tile {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .scan-tile.active-tile {
+    border-color: var(--green);
+    background: #f0fdf4;
+  }
+  .tile-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; }
+  .tile-mkt { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .btn-scan {
+    background: var(--green);
+    color: #fff;
+    border: 0;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .btn-scan:active { opacity: 0.85; }
+  .btn-copy {
+    background: var(--indigo);
+    color: #fff;
+    border: 0;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 11px;
+    cursor: pointer;
+  }
+  .btn-sub {
+    background: var(--soft);
+    color: var(--text);
+    border: 1px solid var(--line);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 10px;
+    cursor: pointer;
+  }
+
+  .pred-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .pred-box.alert-hit {
+    border-color: var(--green);
+    background: #f0fdf4;
+  }
+  .pred-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pred-main { font-size: 24px; font-weight: 900; color: var(--text); }
+  .pred-pct { font-size: 30px; font-weight: 900; color: var(--green); }
+  .pred-desc { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .alert-banner {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--green);
+    display: none;
+  }
+  .alert-banner.show { display: block; }
+
+  .digits-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .d-item {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .d-item.picked { border-color: var(--green); background: var(--green-bg); }
+  .d-item b { font-size: 17px; display: block; }
+  .d-item span { font-size: 11px; font-weight: 800; color: var(--indigo); display: block; }
+  .d-item small { font-size: 10px; color: var(--muted); }
+
+  .ticks-line {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    word-break: break-word;
+  }
+
+  .scan-result {
+    display: none;
+    background: #e6f7ee;
+    border: 1px solid #a7e3bf;
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    color: #142033;
+  }
+  .scan-result.show { display: block; }
+  .result-tag { font-size: 10px; font-weight: 900; color: #15803d; letter-spacing: .4px; }
+  .result-value {
+    display: inline-flex;
+    min-width: 64px;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    margin: 8px auto;
+    padding: 8px;
+    border-radius: 14px;
+    background: #16a34a;
+    color: white;
+    font-size: 30px;
+    font-weight: 900;
+  }
+  .result-prediction { font-size: 14px; font-weight: 900; margin-top: 2px; }
+  .result-meta { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; font-size: 11px; color: #475569; }
+  .result-meta strong { display: block; color: #15803d; font-size: 16px; }
+  .expiry-track { height: 5px; border-radius: 10px; background: #fbbf24; margin-top: 8px; overflow: hidden; }
+  .expiry-fill { height: 100%; width: 100%; background: #16a34a; transition: width 1s linear; }
+  .expired-note { display: none; color: #b45309; font-size: 10px; font-weight: 800; margin-top: 6px; }
+  .expired-note.show { display: block; }
+
+  .foot { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 0 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="title">DERIV HEIST — ANALYSIS TOOL</div>
+    <div class="sub">Matches • Differs • Even • Odd</div>
+  </div>
+  <div class="status-pill">
+    <span id="dot" class="dot"></span>
+    <span id="statusLbl">Connecting…</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="website-actions">
+    <a class="bot-launch" href="https://bot.deriv.com/" target="_blank" rel="noopener">
+      OPEN DERIV BOT 🤖
+    </a>
+    <div class="website-hint">Opens Deriv Bot in a separate browser tab. Keep this analysis page open.</div>
+  </section>
+  <section class="card">
+    <div class="sec-head"><span>Select Market</span><span id="ticksLoaded">0 ticks</span></div>
+    <div class="grid-2">
+      <div>
+        <label>VOLATILITY INDEX</label>
+        <select id="market">
+          <option value="1HZ75V" selected>Volatility 75 (1s) Index</option>
+          <option value="1HZ100V">Volatility 100 (1s) Index</option>
+          <option value="1HZ50V">Volatility 50 (1s) Index</option>
+          <option value="1HZ25V">Volatility 25 (1s) Index</option>
+          <option value="1HZ10V">Volatility 10 (1s) Index</option>
+          <option value="R_100">Volatility 100 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_10">Volatility 10 Index</option>
+        </select>
+      </div>
+      <div>
+        <label>SCAN SAMPLE</label>
+        <select id="sampleSize">
+          <option value="100" selected>Last 100 ticks</option>
+          <option value="250">Last 250 ticks</option>
+          <option value="500">Last 500 ticks</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:10px">
+      <div class="box"><small>LIVE QUOTE</small><strong id="liveQuote">—</strong></div>
+      <div class="box"><small>LAST DIGIT</small><strong id="lastDigit">—</strong></div>
+      <div class="box"><small>LAST UPDATE</small><strong id="lastTime" style="font-size:13px">—</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span>Threshold Alert (%)</span><span id="alertStateLbl">ENABLED</span></div>
+    <div class="grid-3">
+      <div>
+        <label>ALERT AT (%)</label>
+        <input type="number" id="alertThreshold" min="1" max="100" step="0.5" value="15">
+      </div>
+      <div>
+        <label>SOUND &amp; VIBRATE</label>
+        <select id="alertMode">
+          <option value="BOTH" selected>Sound + Vibrate</option>
+          <option value="SOUND">Sound Only</option>
+          <option value="VIBRATE">Vibrate Only</option>
+          <option value="OFF">Off</option>
+        </select>
+      </div>
+      <div>
+        <label>TEST ALERT</label>
+        <button type="button" class="btn-sub" id="testAlertBtn">🔔 Test Alert</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span>Contract Scanner</span><span id="activeMktTag">Volatility 75 (1s) Index</span></div>
+    <div class="scan-grid">
+      <div class="scan-tile active-tile" id="tile-DIGITMATCH">
+        <div>
+          <div class="tile-top"><span># MATCHES</span><span>🎯</span></div>
+          <div class="tile-mkt">Market: <span class="mkt-name">Volatility 75 (1s) Index</span></div>
+        </div>
+        <div class="scan-result" id="result-DIGITMATCH"></div>
+        <button class="btn-scan" data-scan="DIGITMATCH">⚡ Scan</button>
+      </div>
+
+      <div class="scan-tile" id="tile-DIGITDIFF">
+        <div>
+          <div class="tile-top"><span># DIFFERS</span><span>🛡️</span></div>
+          <div class="tile-mkt">Market: <span class="mkt-name">Volatility 75 (1s) Index</span></div>
+        </div>
+        <div class="scan-result" id="result-DIGITDIFF"></div>
+        <button class="btn-scan" data-scan="DIGITDIFF">⚡ Scan</button>
+      </div>
+
+      <div class="scan-tile" id="tile-DIGITEVEN">
+        <div>
+          <div class="tile-top"><span># EVEN</span><span>2️⃣</span></div>
+          <div class="tile-mkt">Market: <span class="mkt-name">Volatility 75 (1s) Index</span></div>
+        </div>
+        <div class="scan-result" id="result-DIGITEVEN"></div>
+        <button class="btn-scan" data-scan="DIGITEVEN">⚡ Scan</button>
+      </div>
+
+      <div class="scan-tile" id="tile-DIGITODD">
+        <div>
+          <div class="tile-top"><span># ODD</span><span>1️⃣</span></div>
+          <div class="tile-mkt">Market: <span class="mkt-name">Volatility 75 (1s) Index</span></div>
+        </div>
+        <div class="scan-result" id="result-DIGITODD"></div>
+        <button class="btn-scan" data-scan="DIGITODD">⚡ Scan</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span>Prediction Result</span><span id="scanCounter">0 Scans</span></div>
+    <div class="pred-box" id="predBox">
+      <div class="pred-row">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted)" id="predSub">READY TO SCAN</div>
+          <div class="pred-main" id="predLabel">—</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;font-weight:700;color:var(--muted)">PROBABILITY / SCORE</div>
+          <div class="pred-pct" id="predPct">0.0%</div>
+        </div>
+      </div>
+      <div class="pred-desc" id="predDetail">Opening WebSocket connection…</div>
+      <div class="alert-banner" id="alertBanner">🔔 Threshold met! Alert triggered.</div>
+      <div style="margin-top:12px">
+        <button class="btn-copy" id="copySignalBtn">COPY FOR ROBOT</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><span>Digits 0–9 Distribution (%)</span><span>Even / Odd Split</span></div>
+    <div class="digits-10" id="digitsGrid"></div>
+    <div class="grid-2" style="margin-top:10px">
+      <div class="box"><small>EVEN DIGITS (0,2,4,6,8)</small><strong id="evenStat">0.0%</strong></div>
+      <div class="box"><small>ODD DIGITS (1,3,5,7,9)</small><strong id="oddStat">0.0%</strong></div>
+    </div>
+    <div style="margin-top:10px">
+      <label>RECENT LAST DIGITS</label>
+      <div class="ticks-line" id="recentLine">Waiting for ticks…</div>
+    </div>
+  </section>
+
+  <div class="foot">Live market-data analysis only • No trades are placed by this website</div>
+</main>
+
+<script>
+(() => {
+  const WS_URL = 'wss://api.derivws.com/trading/v1/options/ws/public';
+
+  let ws = null;
+  let ticks = [];
+  let pipSize = 2;
+  let currentContract = 'DIGITMATCH';
+  let scanTotal = 0;
+  let audioCtx = null;
+  let reconnectTimer = null;
+  let reconnectDelay = 3000;
+  let appIsClosingSocket = false;
+  const resultTimers = {};
+
+  const $ = id => document.getElementById(id);
+  const ALERT_FIELDS = ['alertThreshold', 'alertMode'];
+
+  function loadAlertPrefs() {
+    ALERT_FIELDS.forEach(id => {
+      const saved = localStorage.getItem('dh_alert_' + id);
+      if (saved !== null) $(id).value = saved;
+    });
+    syncAlertStateLabel();
+  }
+
+  function saveAlertPrefs() {
+    ALERT_FIELDS.forEach(id => {
+      localStorage.setItem('dh_alert_' + id, $(id).value);
+    });
+    syncAlertStateLabel();
+  }
+
+  function syncAlertStateLabel() {
+    const mode = $('alertMode').value;
+    const thresh = parseFloat($('alertThreshold').value) || 0;
+    $('alertStateLbl').textContent = mode === 'OFF' ? 'OFF' : `≥ ${thresh}% (${mode})`;
+  }
+
+  function playBeep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(1174.66, now + 0.11);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (_) {}
+  }
+
+  function triggerVibrate() {
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([180, 90, 180]);
+      }
+    } catch (_) {}
+  }
+
+  function fireThresholdAlert(pctValue, headline) {
+    const mode = $('alertMode').value;
+    if (mode === 'SOUND' || mode === 'BOTH') playBeep();
+    if (mode === 'VIBRATE' || mode === 'BOTH') triggerVibrate();
+    $('predBox').classList.add('alert-hit');
+    $('alertBanner').textContent = `🔔 Alert! ${headline} hit ${pctValue.toFixed(1)}% (≥ ${parseFloat($('alertThreshold').value)}%).`;
+    $('alertBanner').classList.add('show');
+  }
+
+  function setConn(text, mode) {
+    $('statusLbl').textContent = text;
+    $('dot').className = 'dot' + (mode ? ' ' + mode : '');
+  }
+
+  function extractDigit(quote) {
+    const str = Number(quote).toFixed(Math.max(0, Math.min(pipSize, 8)));
+    const digitsOnly = str.replace(/\D/g, '');
+    return Number(digitsOnly.slice(-1));
+  }
+
+  function syncMarketLabels() {
+    const label = $('market').selectedOptions[0].text;
+    $('activeMktTag').textContent = label;
+    document.querySelectorAll('.mkt-name').forEach(el => { el.textContent = label; });
+  }
+
+  function loadHistory() {
+    const symbol = $('market').value;
+    const count = Number($('sampleSize').value) || 100;
+
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({
+        ticks_history: symbol,
+        count: count,
+        end: 'latest',
+        style: 'ticks',
+        req_id: 2
+      }));
+
+      ws.send(JSON.stringify({
+        ticks: symbol,
+        subscribe: 1,
+        req_id: 3
+      }));
+    }
+  }
+
+  function scheduleReconnect() {
+    if (document.hidden || reconnectTimer) return;
+
+    const wait = reconnectDelay;
+    setConn('Reconnecting…', '');
+    $('predDetail').textContent =
+      `Connection interrupted. Reconnecting automatically in ${Math.ceil(wait / 1000)} seconds…`;
+
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      reconnectDelay = Math.min(reconnectDelay * 1.5, 20000);
+      connectAndScan();
+    }, wait);
+  }
+
+  function connectAndScan() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+
+    syncMarketLabels();
+
+    if (ws) {
+      try {
+        appIsClosingSocket = true;
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        ws.close();
+      } catch (_) {}
+      ws = null;
+    }
+
+    appIsClosingSocket = false;
+    ticks = [];
+    renderTopStats();
+    setConn('Connecting…', '');
+    $('predDetail').textContent = 'Connecting to Deriv automatically…';
+
+    try {
+      ws = new WebSocket(WS_URL);
+    } catch (e) {
+      setConn('WS Error', 'err');
+      $('predDetail').textContent =
+        'Could not start WebSocket: ' + (e && e.message ? e.message : e);
+      scheduleReconnect();
+      return;
+    }
+
+    ws.onopen = () => {
+      reconnectDelay = 3000;
+      setConn('Live Feed', 'live');
+      $('predDetail').textContent =
+        'Connected • collecting live market data. Press a Scan button when you want a prediction.';
+      loadHistory();
+    };
+
+    ws.onmessage = ev => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+
+      if (msg.error) {
+        setConn('API Error', 'err');
+        $('predDetail').textContent =
+          (msg.error.code ? msg.error.code + ': ' : '') +
+          (msg.error.message || 'Deriv API error');
+        return;
+      }
+
+      if (msg.msg_type === 'history' && msg.history &&
+          Array.isArray(msg.history.prices)) {
+        pipSize = Number.isInteger(msg.pip_size) ? msg.pip_size : pipSize;
+        ticks = msg.history.prices.map((price, idx) => ({
+          quote: Number(price),
+          epoch: msg.history.times?.[idx] || Math.floor(Date.now() / 1000),
+          digit: extractDigit(price)
+        }));
+
+        renderTopStats();
+        setConn('Live Feed', 'live');
+        $('predDetail').textContent =
+          `Live feed ready • ${ticks.length} historical ticks loaded. Press Scan to generate a prediction.`;
+        // Deliberately do not run a prediction automatically.
+      }
+
+      if (msg.msg_type === 'tick' && msg.tick) {
+        const q = Number(msg.tick.quote);
+        const item = {
+          quote: q,
+          epoch: msg.tick.epoch || (Date.now() / 1000),
+          digit: extractDigit(q)
+        };
+
+        if (!ticks.length || ticks[ticks.length - 1].epoch !== item.epoch) {
+          ticks.push(item);
+        }
+
+        const cap = Number($('sampleSize').value) || 100;
+        if (ticks.length > cap) ticks = ticks.slice(-cap);
+        renderTopStats();
+
+        if ($('statusLbl').textContent !== 'Live Feed') {
+          setConn('Live Feed', 'live');
+        }
+      }
+    };
+
+    ws.onerror = () => {
+      setConn('Net Error', 'err');
+      $('predDetail').textContent =
+        'Network connection failed. The app will retry automatically. Check internet access and Android INTERNET permission.';
+      scheduleReconnect();
+    };
+
+    ws.onclose = ev => {
+      if (!appIsClosingSocket) {
+        setConn(`Disconnected (${ev.code})`, 'err');
+        $('predDetail').textContent =
+          'Deriv connection closed. The app will reconnect automatically.';
+        scheduleReconnect();
+      }
+    };
+  }
+
+  function renderTopStats() {
+    $('ticksLoaded').textContent = `${ticks.length} ticks`;
+    const last = ticks[ticks.length - 1];
+    if (!last) {
+      $('liveQuote').textContent = '—';
+      $('lastDigit').textContent = '—';
+      $('lastTime').textContent = '—';
+      return;
+    }
+    $('liveQuote').textContent = Number(last.quote).toFixed(pipSize);
+    $('lastDigit').textContent = String(last.digit);
+    $('lastTime').textContent = new Date(last.epoch * 1000).toLocaleTimeString();
+  }
+
+  function scoreAllDigits(arr) {
+    const recent = arr.slice(-50);
+    const all = arr;
+    const prev = arr.length >= 2 ? arr[arr.length - 2].digit : null;
+
+    const rCnt = Array(10).fill(0);
+    const aCnt = Array(10).fill(0);
+    const trCnt = Array(10).fill(0);
+    let trTotal = 0;
+
+    recent.forEach(t => rCnt[t.digit]++);
+    all.forEach(t => aCnt[t.digit]++);
+
+    if (prev !== null) {
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i - 1].digit === prev) {
+          trCnt[arr[i].digit]++;
+          trTotal++;
+        }
+      }
+    }
+
+    return Array.from({ length: 10 }, (_, d) => {
+      const rPct = ((rCnt[d] + 1) / (recent.length + 10)) * 100;
+      const aPct = ((aCnt[d] + 1) / (all.length + 10)) * 100;
+      const trPct = ((trCnt[d] + 1) / (trTotal + 10)) * 100;
+      const matchScore = (0.45 * rPct) + (0.35 * aPct) + (0.20 * trPct);
+      const differsScore = Math.max(0, Math.min(99.9, 100 - matchScore));
+      return {
+        digit: d,
+        count: aCnt[d],
+        samplePct: arr.length ? (aCnt[d] / arr.length) * 100 : 0,
+        matchScore,
+        differsScore
+      };
+    });
+  }
+
+
+  function showTileResult(contractType, headline, pctValue, chosenDigit, marketText) {
+    const tileResult = $('result-' + contractType);
+    if (!tileResult) return;
+
+    if (resultTimers[contractType]) clearInterval(resultTimers[contractType]);
+
+    const resultValue = chosenDigit !== null ? String(chosenDigit) :
+      (contractType === 'DIGITEVEN' ? 'EVEN' : 'ODD');
+    const predictionText = contractType === 'DIGITMATCH'
+      ? 'MATCH DIGIT: ' + resultValue
+      : contractType === 'DIGITDIFF'
+        ? 'DIFFER DIGIT: ' + resultValue
+        : headline;
+
+    let remaining = 10;
+    tileResult.innerHTML = `
+      <div class="result-tag">RESULT AVAILABLE</div>
+      <div class="result-value">${resultValue}</div>
+      <div class="result-prediction">${predictionText}</div>
+      <div class="result-meta">
+        <div>Confidence score<strong>${pctValue.toFixed(1)}%</strong></div>
+        <div>Live data<strong>LIVE</strong></div>
+      </div>
+      <div class="result-meta">
+        <div>Expires in: <strong id="expiry-${contractType}">10s</strong></div>
+      </div>
+      <div class="expiry-track"><div class="expiry-fill" id="expiryFill-${contractType}"></div></div>
+      <div class="expired-note" id="expired-${contractType}">Signal expired — scan again for a fresh analysis.</div>
+    `;
+    tileResult.classList.add('show');
+
+    const scanButton = document.querySelector('.btn-scan[data-scan="' + contractType + '"]');
+    if (scanButton) scanButton.textContent = '↻ Scan Again';
+
+    resultTimers[contractType] = setInterval(() => {
+      remaining--;
+      const label = $('expiry-' + contractType);
+      const fill = $('expiryFill-' + contractType);
+      if (label) label.textContent = Math.max(remaining, 0) + 's';
+      if (fill) fill.style.width = (Math.max(remaining, 0) / 10 * 100) + '%';
+
+      if (remaining <= 0) {
+        clearInterval(resultTimers[contractType]);
+        const expired = $('expired-' + contractType);
+        if (expired) expired.classList.add('show');
+        if (label) label.textContent = '0s';
+      }
+    }, 1000);
+  }
+
+  function runScan(contractType, incrementScan = true, allowAlert = true) {
+    currentContract = contractType;
+    document.querySelectorAll('.scan-tile').forEach(tile => {
+      tile.classList.toggle('active-tile', tile.id === 'tile-' + contractType);
+    });
+    $('predBox').classList.remove('alert-hit');
+    $('alertBanner').classList.remove('show');
+
+    if (ticks.length < 10) {
+      $('predLabel').textContent = 'Loading…';
+      $('predDetail').textContent = `Collecting live ticks (${ticks.length}/10 minimum).`;
+      return;
+    }
+
+    if (incrementScan) scanTotal++;
+    $('scanCounter').textContent = `${scanTotal} ${scanTotal === 1 ? 'Scan' : 'Scans'}`;
+
+    const scored = scoreAllDigits(ticks);
+    let evenCount = 0;
+    ticks.forEach(t => { if (t.digit % 2 === 0) evenCount++; });
+    const evenPct = (evenCount / ticks.length) * 100;
+    const oddPct = 100 - evenPct;
+
+    $('evenStat').textContent = `${evenPct.toFixed(1)}%`;
+    $('oddStat').textContent = `${oddPct.toFixed(1)}%`;
+    $('recentLine').textContent = ticks.slice(-30).map(t => t.digit).join(' ');
+
+    let chosenDigit = null;
+    let headline = '';
+    let pctValue = 0;
+    let detail = '';
+
+    if (contractType === 'DIGITMATCH') {
+      const best = [...scored].sort((a, b) => b.matchScore - a.matchScore)[0];
+      chosenDigit = best.digit;
+      pctValue = best.matchScore;
+      headline = `MATCHES Digit ${chosenDigit}`;
+      detail = `Auto-selected digit ${chosenDigit} (${best.samplePct.toFixed(1)}% in sample, ${pctValue.toFixed(1)}% model score across ${ticks.length} ticks).`;
+    } else if (contractType === 'DIGITDIFF') {
+      const bestDiff = [...scored].sort((a, b) => b.differsScore - a.differsScore)[0];
+      chosenDigit = bestDiff.digit;
+      pctValue = bestDiff.differsScore;
+      headline = `DIFFERS Digit ${chosenDigit}`;
+      detail = `Auto-selected digit ${chosenDigit} (${bestDiff.samplePct.toFixed(1)}% match share, ${pctValue.toFixed(1)}% differs score across ${ticks.length} ticks).`;
+    } else if (contractType === 'DIGITEVEN') {
+      pctValue = evenPct;
+      headline = evenPct >= oddPct ? 'EVEN (Favored)' : 'EVEN';
+      detail = `Even digits appeared in ${evenPct.toFixed(1)}% vs Odd ${oddPct.toFixed(1)}% over ${ticks.length} ticks.`;
+    } else if (contractType === 'DIGITODD') {
+      pctValue = oddPct;
+      headline = oddPct >= evenPct ? 'ODD (Favored)' : 'ODD';
+      detail = `Odd digits appeared in ${oddPct.toFixed(1)}% vs Even ${evenPct.toFixed(1)}% over ${ticks.length} ticks.`;
+    }
+
+    $('digitsGrid').innerHTML = scored.map(item => {
+      const isPicked = chosenDigit !== null && item.digit === chosenDigit;
+      return `
+        <div class="d-item ${isPicked ? 'picked' : ''}">
+          <b>${item.digit}</b>
+          <span>${item.samplePct.toFixed(1)}%</span>
+          <small>${item.count}x</small>
+        </div>
+      `;
+    }).join('');
+
+    const mktText = $('market').selectedOptions[0].text;
+    $('predSub').textContent = `${mktText} • ${ticks.length} TICKS`;
+    $('predLabel').textContent = headline;
+    $('predPct').textContent = `${pctValue.toFixed(1)}%`;
+    $('predDetail').textContent = detail;
+
+    showTileResult(contractType, headline, pctValue, chosenDigit, mktText);
+
+    $('copySignalBtn').dataset.copy =
+      `Market: ${mktText}
+Prediction: ${headline}
+Percentage: ${pctValue.toFixed(1)}%
+Sample: ${ticks.length} ticks`;
+
+    const threshold = parseFloat($('alertThreshold').value);
+    if (allowAlert && $('alertMode').value !== 'OFF' && !isNaN(threshold) && pctValue >= threshold) {
+      fireThresholdAlert(pctValue, headline);
+    }
+  }
+
+  document.querySelectorAll('.btn-scan').forEach(btn => {
+    btn.onclick = () => runScan(btn.dataset.scan, true, true);
+  });
+
+  $('alertThreshold').onchange = saveAlertPrefs;
+  $('alertMode').onchange = saveAlertPrefs;
+  $('testAlertBtn').onclick = () => {
+    saveAlertPrefs();
+    const mode = $('alertMode').value;
+    if (mode === 'OFF') {
+      playBeep();
+      triggerVibrate();
+    } else {
+      if (mode === 'SOUND' || mode === 'BOTH') playBeep();
+      if (mode === 'VIBRATE' || mode === 'BOTH') triggerVibrate();
+    }
+    $('predBox').classList.add('alert-hit');
+    $('alertBanner').textContent = '🔔 Test alert triggered!';
+    $('alertBanner').classList.add('show');
+  };
+
+  $('market').onchange = connectAndScan;
+  $('sampleSize').onchange = () => {
+    if (ws && ws.readyState === WebSocket.OPEN) loadHistory();
+    else connectAndScan();
+  };
+
+  $('copySignalBtn').onclick = async () => {
+    const payload = $('copySignalBtn').dataset.copy || 'No prediction yet';
+    try {
+      await navigator.clipboard.writeText(payload);
+      $('copySignalBtn').textContent = 'COPIED ✓';
+      setTimeout(() => { $('copySignalBtn').textContent = 'COPY FOR ROBOT'; }, 1300);
+    } catch (_) {
+      alert(payload);
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && (!ws || ws.readyState !== WebSocket.OPEN)) {
+      connectAndScan();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) connectAndScan();
+  });
+
+  loadAlertPrefs();
+  connectAndScan();
+})();
+</script>
+</body>
+</html>
