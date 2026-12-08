@@ -1,182 +1,37 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>DERIV HEIST — Backtest Lab</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#11145d"><title>DERIV HEIST — AI Analysis</title>
 <style>
-:root{--bg:#edf2f8;--card:#fff;--ink:#142033;--muted:#64748b;--line:#dbe3ed;--green:#15803d;--blue:#4338ca;--amber:#b45309;--red:#b91c1c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:17px;margin:0;font-weight:900}.sub{font-size:12px;color:var(--muted)}
-.status{font-size:12px;font-weight:800;border:1px solid var(--line);border-radius:30px;padding:7px 10px;white-space:nowrap}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:5px}.dot.on{background:#16a34a}.dot.off{background:var(--red)}
-main{max-width:850px;margin:auto;padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0f172a08}
-.head{display:flex;justify-content:space-between;gap:8px;align-items:center;text-transform:uppercase;color:var(--muted);font-size:12px;font-weight:900;margin-bottom:11px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px}
-select,button{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#f7f9fc;color:var(--ink);font:inherit;font-weight:700}
-button{background:var(--blue);color:#fff;border:0;cursor:pointer}button.secondary{background:#e8edf5;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
-.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:18px;overflow-wrap:anywhere}
-.note{font-size:12px;color:var(--muted)}.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
-.good{color:var(--green);font-weight:900}.bad{color:var(--red);font-weight:900}.neutral{color:var(--amber);font-weight:900}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.digit{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;text-align:center;padding:7px}.digit b{display:block;font-size:17px}.digit small{color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 24px}
-@media(max-width:480px){.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.metric b{font-size:15px}.head{font-size:11px}}
-</style>
-</head>
-<body>
-<header><div><h1>DERIV HEIST — BACKTEST LAB</h1><div class="sub">One-tick historical walk-forward testing</div></div><div class="status"><span id="dot" class="dot"></span><span id="status">Connecting…</span></div></header>
+:root{--line:#8498ff55;--muted:#c7d0ff}*{box-sizing:border-box}body{margin:0;color:#fff;font:14px/1.45 system-ui,Arial;background:radial-gradient(ellipse at 10% 0%,#4620b0,transparent 42%),radial-gradient(ellipse at 100% 30%,#1937ae,transparent 45%),linear-gradient(145deg,#07143d,#17106b 55%,#32118a);background-attachment:fixed}header{padding:15px;background:#080d45aa;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{display:flex;gap:10px;align-items:center}.logo{background:linear-gradient(135deg,#15d5e8,#8d42ff);padding:10px;border-radius:12px;font-size:20px}h1{font-size:18px;margin:0}.sub,.note{font-size:11px;color:var(--muted)}.pill,.badge{border:1px solid var(--line);background:#171d70;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:800}.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffc857;margin-right:5px}.live{background:#21e6a4}main{max-width:760px;margin:auto;padding:12px}.card{background:linear-gradient(145deg,#163197dd,#25147ee8);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 26px #02072d66}.title{font-size:13px;font-weight:900;display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}label{display:block;font-size:11px;font-weight:800;color:#d5dcff;margin-bottom:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}select,button{width:100%;padding:12px;border-radius:10px;font:inherit;font-weight:800}select{background:#28318b;color:white;border:1px solid var(--line)}button{border:0;color:white;cursor:pointer}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.start{background:linear-gradient(90deg,#00bfa5,#079bcb)}.stop{background:linear-gradient(90deg,#f22b35,#b9002c)}.analyze{margin-top:9px;background:linear-gradient(90deg,#145bff,#8a22ed)}button:disabled{opacity:.45}.metric{text-align:center;padding:9px 4px;border-radius:10px;background:#06134e77;border:1px solid #aab4ff22;min-width:0}.metric small{display:block;font-size:10px;color:#c5cffd}.metric b{display:block;font-size:17px;overflow-wrap:anywhere}.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.digit{background:linear-gradient(145deg,#313a9b,#5b28a6);border:1px solid var(--line);border-radius:9px;text-align:center;padding:8px 3px}.digit b{display:block;font-size:18px}.digit small{font-size:10px;color:#e0e4ff}.bar,.progress{height:7px;background:#09184f;border-radius:10px;overflow:hidden;margin-top:6px}.bar i,.progress i{display:block;height:100%;background:linear-gradient(90deg,#12d7e6,#a04bff)}.progress{height:9px}.result{background:#04104388;border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:10px}.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}.rg strong{display:block;font-size:17px}.rg small{font-size:10px;color:var(--muted)}.explain{font-size:12px;color:#e0e5ff;line-height:1.5}table{width:100%;border-collapse:collapse;font-size:11px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #aab4ff25}th{color:#cbd4ff}.good{color:#47efbd}.bad{color:#ff8b91}.tabs{display:flex;gap:5px;margin-bottom:9px}.tab{flex:1;padding:8px 3px;text-align:center;background:#17266e;border:1px solid var(--line);border-radius:8px;font-size:10px}.tab.active{background:linear-gradient(90deg,#075dcb,#7826d9)}.chartrow{display:grid;grid-template-columns:20px 1fr 40px;gap:7px;align-items:center;margin:7px 0;font-size:11px}.track{height:8px;background:#09184f;border-radius:10px;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,#12d7e6,#a04bff)}.warning{padding:10px;border-radius:10px;background:#542d4c66;border:1px solid #ffb36c55;color:#ffe0bf;font-size:11px}footer{text-align:center;color:#b9c3f1;font-size:10px;padding:10px 0 22px}@media(max-width:390px){h1{font-size:16px}.metric b{font-size:14px}}
+</style></head><body>
+<header><div class="brand"><div class="logo">◈</div><div><h1>DERIV HEIST</h1><div class="sub">AI-ASSISTED MARKET ANALYSIS</div></div></div><div class="pill"><span id="led" class="led"></span><span id="conn">STOPPED</span></div></header>
 <main>
-<section class="card">
- <div class="head"><span>Market data</span><span id="loaded">0 ticks</span></div>
- <div class="grid">
-  <div><label for="market">SYNTHETIC INDEX</label><select id="market">
-   <option value="1HZ10V" selected>Volatility 10 (1s)</option><option value="1HZ25V">Volatility 25 (1s)</option><option value="1HZ50V">Volatility 50 (1s)</option><option value="1HZ75V">Volatility 75 (1s)</option><option value="1HZ100V">Volatility 100 (1s)</option><option value="R_10">Volatility 10</option><option value="R_25">Volatility 25</option><option value="R_50">Volatility 50</option><option value="R_75">Volatility 75</option><option value="R_100">Volatility 100</option>
-  </select></div>
-  <div><label for="historyCount">HISTORICAL TICKS TO LOAD</label><select id="historyCount"><option value="1000">1,000 ticks</option><option value="2500" selected>2,500 ticks</option><option value="5000">5,000 ticks</option></select></div>
- </div>
- <div class="grid3" style="margin-top:10px">
-  <div class="metric"><small>LIVE QUOTE</small><b id="quote">—</b></div><div class="metric"><small>LAST DIGIT</small><b id="last">—</b></div><div class="metric"><small>HISTORY</small><b id="historyState">Waiting</b></div>
- </div>
- <p class="note" id="feedNote">Connecting to Deriv public market data. No account login or trading permission is used.</p>
- <button id="reload" class="secondary">Reload historical ticks</button>
-</section>
-<section class="card">
- <div class="head"><span>Walk-forward backtest</span><span>1-tick expiry</span></div>
- <div class="grid">
-  <div><label for="window">LOOKBACK WINDOW</label><select id="window"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></div>
-  <div><label for="testCount">TEST PERIOD</label><select id="testCount"><option value="250">Last 250 predictions</option><option value="500" selected>Last 500 predictions</option><option value="1000">Last 1,000 predictions</option><option value="all">All available</option></select></div>
- </div>
- <p class="note">For each historical step, the engine uses only earlier ticks to choose a contract outcome, then checks the immediately following tick. No future tick is used to make that step's prediction.</p>
- <button id="run">RUN 1-TICK BACKTEST</button>
- <div id="backtestStatus" class="note" style="margin-top:9px">Load history, then run the test.</div>
-</section>
-<section class="card">
- <div class="head"><span>Measured results</span><span id="tested">Not tested</span></div>
- <div class="warn">Historical accuracy is not a promise of future wins. These figures do not include contract payouts, spreads, or transaction costs. Do not treat them as a live trading signal.</div>
- <div style="overflow-x:auto;margin-top:10px">
- <table><thead><tr><th>Contract</th><th>Wins</th><th>Losses</th><th>Accuracy</th><th>Baseline</th></tr></thead>
- <tbody id="results"><tr><td colspan="5">No backtest run yet.</td></tr></tbody></table>
- </div>
- <p class="note" id="methodNote">Baseline: 10% for a fixed-digit Matches, 90% for Differs on a fixed digit, and 50% for Even/Odd under a uniform independent-digit assumption. The baseline is a reference, not a payout/profit calculation.</p>
-</section>
-<section class="card">
- <div class="head"><span>Current sample distribution</span><span id="sampleLabel">Last 100</span></div>
- <div class="digits" id="digitGrid"></div>
- <div class="grid" style="margin-top:9px"><div class="metric"><small>EVEN SHARE</small><b id="evenShare">—</b></div><div class="metric"><small>ODD SHARE</small><b id="oddShare">—</b></div></div>
-</section>
-<section class="card">
- <div class="head"><span>One-step candidate (experimental)</span><span>Not a verified forecast</span></div>
- <div class="grid">
-  <div><label>CONTRACT TYPE</label><select id="contract"><option value="MATCH">Matches</option><option value="DIFF">Differs</option><option value="EVEN">Even</option><option value="ODD">Odd</option></select></div>
-  <div><label>LOOKBACK</label><select id="candidateWindow"><option>50</option><option selected>100</option><option>250</option><option>500</option></select></div>
- </div>
- <button id="candidateBtn" style="margin-top:9px">CALCULATE CANDIDATE</button>
- <div class="metric" style="margin-top:9px"><small>HISTORICAL FREQUENCY ONLY — NOT NEXT-TICK PROBABILITY</small><b id="candidate">No candidate calculated</b></div>
- <p class="note" id="candidateNote">This panel describes the recent sample; it does not claim that the next tick is predictable.</p>
-</section>
-<footer>DERIV HEIST • Public market data only • No trades are placed • Demo/backtest before any trading decision</footer>
+<section class="card"><div class="title"><span>⚙ MARKET & STRATEGY</span><span class="badge">1-TICK MODE</span></div><div class="grid"><div><label>VOLATILITY</label><select id="market"><option value="1HZ10V">Vol 10 (1s)</option><option value="1HZ25V">Vol 25 (1s)</option><option value="1HZ50V">Vol 50 (1s)</option><option value="1HZ75V">Vol 75 (1s)</option><option value="1HZ100V">Vol 100 (1s)</option><option value="R_10">Vol 10</option><option value="R_25">Vol 25</option><option value="R_50">Vol 50</option><option value="R_75">Vol 75</option><option value="R_100">Vol 100</option></select></div><div><label>ANALYSIS SAMPLE</label><select id="sample"><option value="100">Last 100 ticks</option><option value="250">Last 250 ticks</option><option value="500">Last 500 ticks</option><option value="1000">Last 1,000 ticks</option></select></div></div><div class="row"><button id="start" class="start">▶ START</button><button id="stop" class="stop" disabled>■ STOP</button></div><button id="analyze" class="analyze" disabled>◉ ANALYZE STRATEGY</button><p id="feednote" class="note">Press START to connect to Deriv public market data. No account login or trade execution.</p></section>
+<section class="card"><div class="title"><span>◉ LIVE DIGIT PROBABILITY DISTRIBUTION</span><span class="sub" id="range">Last 100 ticks</span></div><div class="sub">Observed sample frequency only — not next-tick probability.</div><div class="digits" id="digits" style="margin-top:9px"></div></section>
+<section class="card"><div class="title"><span>▦ LIVE MARKET STATISTICS</span><span class="badge">LIVE DATA</span></div><div class="grid3"><div class="metric"><small>CURRENT DIGIT</small><b id="digitNow">—</b></div><div class="metric"><small>LIVE PRICE</small><b id="price">—</b></div><div class="metric"><small>TOTAL TICKS</small><b id="total">0</b></div><div class="metric"><small>EVEN / ODD</small><b id="eo">—</b></div><div class="metric"><small>VOLATILITY*</small><b id="vol">—</b></div><div class="metric"><small>LAST UPDATE</small><b id="updated">—</b></div></div><p class="note">*Simple recent absolute price movement, not Deriv's official index value.</p></section>
+<section class="card"><div class="title"><span>✧ AI ANALYSIS ENGINE</span><span class="badge" id="aiState">IDLE</span></div><div id="progressText" class="note">Press START, then Analyze Strategy.</div><div class="progress"><i id="progress" style="width:0"></i></div><div class="result"><div class="rg"><div><small>SELECTED STRATEGY</small><strong id="chosen">—</strong></div><div><small>PREDICTION</small><strong id="prediction">—</strong></div><div><small>VALIDATION</small><strong id="validation">—</strong></div></div><p id="explanation" class="explain">No analysis has been run.</p></div><p class="note">Compares Matches, Differs, Even and Odd using walk-forward historical tests. May return NO STRONG SIGNAL.</p></section>
+<section class="card"><div class="title">▤ FREQUENCY DISTRIBUTION ANALYSIS</div><div class="tabs"><div class="tab active" data-tab="bars">Bar Chart</div><div class="tab" data-tab="grid">Grid View</div><div class="tab" data-tab="stats">Statistics</div></div><div id="bars"></div><div id="grid" style="display:none"></div><div id="stats" style="display:none"></div></section>
+<section class="card"><div class="title"><span>◷ PREDICTION HISTORY</span><button id="clear" class="badge" style="width:auto;padding:5px">CLEAR</button></div><div class="note">Each candidate is checked against the next received tick. Pending outcomes are not included in accuracy.</div><div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Time</th><th>Strategy</th><th>Call</th><th>Next digit</th><th>Result</th></tr></thead><tbody id="history"><tr><td colspan="5">No predictions yet.</td></tr></tbody></table></div><div class="grid3" style="margin-top:8px"><div class="metric"><small>SETTLED</small><b id="settled">0</b></div><div class="metric"><small>WINS</small><b id="wins">0</b></div><div class="metric"><small>ACCURACY</small><b id="acc">—</b></div></div></section>
+<section class="card"><div class="title">⚖ BACKTEST VALIDATION · 1 TICK</div><p class="note">At each historical step, the engine uses only earlier ticks to choose a strategy, then checks the next tick. Reference baselines: Matches 10%, Differs 90%, Even/Odd 50%. Baselines are statistical references, not profitability estimates.</p><div style="overflow-x:auto"><table><thead><tr><th>Strategy</th><th>Wins</th><th>Losses</th><th>Accuracy</th><th>Reference</th></tr></thead><tbody id="backtests"><tr><td colspan="5">Run analysis to calculate.</td></tr></tbody></table></div></section>
+<div class="warning">Risk notice: Historical patterns do not establish an edge on the next synthetic-index tick. No prediction is guaranteed. This tool is for analysis/testing only and does not place trades. Test on demo first.</div><footer>DERIV HEIST • Public market data • Website / Android WebView</footer>
 </main>
 <script>
-(()=> {
-'use strict';
-const URL='wss://api.derivws.com/trading/v1/options/ws/public';
-const $=id=>document.getElementById(id);
-let ws=null, history=[], pip=2, reconnect=null, req=0, historyReady=false;
-const setStatus=(s,cls='')=>{$('status').textContent=s;$('dot').className='dot '+cls};
-function digitOf(v){return Number(Number(v).toFixed(Math.max(0,Math.min(8,pip))).replace('.','').slice(-1))}
-function updateView(){
- $('loaded').textContent=history.length.toLocaleString()+' ticks';
- const t=history[history.length-1];
- $('quote').textContent=t?Number(t.quote).toFixed(pip):'—';$('last').textContent=t?t.digit:'—';
- $('historyState').textContent=historyReady?'Ready':'Loading';
- const n=history.slice(-100),c=Array(10).fill(0);n.forEach(x=>c[x.digit]++);
- $('digitGrid').innerHTML=c.map((v,i)=>`<div class="digit"><b>${i}</b><small>${n.length?(v/n.length*100).toFixed(1):'0.0'}% · ${v}</small></div>`).join('');
- const even=c[0]+c[2]+c[4]+c[6]+c[8],odd=n.length-even;
- $('evenShare').textContent=n.length?(even/n.length*100).toFixed(1)+'%':'—';$('oddShare').textContent=n.length?(odd/n.length*100).toFixed(1)+'%':'—';
-}
-function connect(){
- if(reconnect){clearTimeout(reconnect);reconnect=null}
- try{if(ws)ws.close()}catch(e){}
- history=[];historyReady=false;updateView();setStatus('Connecting');
- $('feedNote').textContent='Opening public Deriv WebSocket…';
- ws=new WebSocket(URL);
- ws.onopen=()=>{setStatus('Connected','on');$('feedNote').textContent='Socket open. Requesting historical ticks…';requestHistory()};
- ws.onmessage=e=>{
-  let m;try{m=JSON.parse(e.data)}catch(_){return}
-  if(m.error){$('feedNote').textContent=(m.error.code||'API error')+': '+m.error.message;return}
-  if(m.msg_type==='history'&&m.history&&Array.isArray(m.history.prices)){
-   pip=Number.isInteger(m.pip_size)?m.pip_size:pip;
-   history=m.history.prices.map((q,i)=>({quote:Number(q),epoch:Number(m.history.times?.[i]||i),digit:digitOf(q)}));
-   historyReady=true;updateView();$('feedNote').textContent='Historical data loaded. Live tick subscription is active.';setStatus('Live feed','on');
-  }
-  if(m.msg_type==='tick'&&m.tick){
-   const q=Number(m.tick.quote);if(Number.isInteger(m.tick.pip_size))pip=m.tick.pip_size;
-   const ep=Number(m.tick.epoch||Date.now());
-   if(!history.length||history[history.length-1].epoch!==ep)history.push({quote:q,epoch:ep,digit:digitOf(q)});
-   if(history.length>6000)history=history.slice(-6000);
-   updateView();setStatus('Live feed','on');
-  }
- };
- ws.onerror=()=>{setStatus('Network error','off');$('feedNote').textContent='WebSocket error. Check internet and try reloading.'};
- ws.onclose=()=>{setStatus('Disconnected','off');if(!document.hidden&&!reconnect)reconnect=setTimeout(connect,4000)};
-}
-function requestHistory(){
- if(!ws||ws.readyState!==1)return;
- const symbol=$('market').value,count=Number($('historyCount').value);
- ws.send(JSON.stringify({ticks_history:symbol,count,end:'latest',style:'ticks',req_id:++req}));
- ws.send(JSON.stringify({ticks:symbol,subscribe:1,req_id:++req}));
-}
-function counts(ds){const c=Array(10).fill(0);ds.forEach(d=>c[d]++);return c}
-function pct(a,b){return b?100*a/b:0}
-function runBacktest(){
- const ds=history.map(x=>x.digit),w=Number($('window').value);
- if(ds.length<w+2){$('backtestStatus').textContent=`Need at least ${w+2} ticks; currently have ${ds.length}.`;return}
- let end=ds.length, requested=$('testCount').value;
- let start=Math.max(w,requested==='all'?w:end-Number(requested));
- const rows={MATCH:{win:0,loss:0},DIFF:{win:0,loss:0},EVEN:{win:0,loss:0},ODD:{win:0,loss:0}};
- for(let i=start;i<end;i++){
-  const train=ds.slice(i-w,i),actual=ds[i],c=counts(train);
-  let match=0,diff=0;for(let d=1;d<10;d++){if(c[d]>c[match])match=d;if(c[d]<c[diff])diff=d}
-  const even=train.filter(d=>d%2===0).length,odd=w-even;
-  const predEven=even>=odd;
-  rows.MATCH[actual===match?'win':'loss']++;
-  rows.DIFF[actual!==diff?'win':'loss']++;
-  rows.EVEN[(actual%2===0)===predEven?'win':'loss']++;
-  rows.ODD[(actual%2!==0)===!predEven?'win':'loss']++;
- }
- const baseline={MATCH:10,DIFF:90,EVEN:50,ODD:50};
- $('results').innerHTML=Object.entries(rows).map(([k,v])=>{
-  const total=v.win+v.loss,acc=pct(v.win,total),cl=acc>baseline[k]?'good':acc<baseline[k]?'bad':'neutral';
-  return `<tr><td>${({MATCH:'Matches (chosen digit)',DIFF:'Differs (chosen digit)',EVEN:'Even (majority side)',ODD:'Odd (majority side)'})[k]}</td><td>${v.win}</td><td>${v.loss}</td><td class="${cl}">${acc.toFixed(2)}%</td><td>${baseline[k].toFixed(0)}%</td></tr>`;
- }).join('');
- $('tested').textContent=(end-start).toLocaleString()+' predictions';
- $('backtestStatus').textContent=`Completed ${end-start} sequential one-tick tests. Training window: ${w} prior ticks per prediction.`;
-}
-function candidate(){
- const ds=history.slice(-Number($('candidateWindow').value)).map(x=>x.digit);
- if(ds.length<10){$('candidate').textContent='Not enough ticks';return}
- const c=counts(ds),total=ds.length,kind=$('contract').value;
- let text='';
- if(kind==='MATCH'||kind==='DIFF'){
-  let d=0;for(let i=1;i<10;i++)if(kind==='MATCH'?c[i]>c[d]:c[i]<c[d])d=i;
-  text=`${kind==='MATCH'?'Matches':'Differs'} digit ${d} · seen ${c[d]}/${total} (${pct(c[d],total).toFixed(1)}%)`;
- }else{
-  const e=ds.filter(d=>d%2===0).length,o=total-e;
-  text=`${kind} · recent share ${pct(kind==='EVEN'?e:o,total).toFixed(1)}% (${kind==='EVEN'?e:o}/${total})`;
- }
- $('candidate').textContent=text;
- $('candidateNote').textContent='This is only a description of the selected historical sample. The backtest table is the test of whether this rule performed on later ticks.';
-}
-$('run').onclick=runBacktest;$('candidateBtn').onclick=candidate;
-$('reload').onclick=()=>{historyReady=false;requestHistory()};
-$('market').onchange=connect;
-$('historyCount').onchange=()=>{historyReady=false;requestHistory()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!ws||ws.readyState!==1))connect()});
-window.addEventListener('online',()=>{if(!ws||ws.readyState!==1)connect()});
-connect();
+(()=>{'use strict';const URL='wss://api.derivws.com/trading/v1/options/ws/public', $=x=>document.getElementById(x);let ws=null,running=false,ticks=[],pip=2,req=0,pending=null,preds=[],timer=null;
+function status(s,on){$('conn').textContent=s;$('led').className='led'+(on?' live':'')}
+function dig(q,p=pip){return Number(Number(q).toFixed(Math.max(0,Math.min(8,p))).replace('.','').slice(-1))}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify({...o,req_id:++req}))}
+function connect(){status('CONNECTING',false);$('feednote').textContent='Connecting to Deriv public feed…';try{ws?.close()}catch(e){}ws=new WebSocket(URL);ws.onopen=()=>{status('LIVE',true);$('feednote').textContent='Connected. Loading history and subscribing…';send({ticks_history:$('market').value,count:Math.max(1200,Number($('sample').value)*4),end:'latest',style:'ticks'});send({ticks:$('market').value,subscribe:1})};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.error){$('feednote').textContent='Data error: '+m.error.message;return}if(m.msg_type==='history'&&m.history?.prices){if(Number.isInteger(m.pip_size))pip=m.pip_size;ticks=m.history.prices.map((q,i)=>({q:Number(q),t:Number(m.history.times?.[i]||i),d:dig(q)}));render();$('feednote').textContent='History loaded. Live subscription active.'}if(m.msg_type==='tick'&&m.tick){if(Number.isInteger(m.tick.pip_size))pip=m.tick.pip_size;let t=Number(m.tick.epoch)||Date.now();if(!ticks.length||ticks[ticks.length-1].t!==t){let x={q:Number(m.tick.quote),t,d:dig(m.tick.quote)};ticks.push(x);if(ticks.length>6000)ticks.shift();settle(x.d,t);render()}}};ws.onerror=()=>{$('feednote').textContent='Connection error. Check internet and restart.';status('ERROR',false)};ws.onclose=()=>{status('DISCONNECTED',false);if(running)timer=setTimeout(connect,4000)}}
+function start(){if(running)return;running=true;ticks=[];preds=[];pending=null;renderHistory();$('start').disabled=true;$('stop').disabled=false;$('analyze').disabled=false;$('aiState').textContent='WAITING';$('progressText').textContent='Collecting ticks. Press Analyze Strategy when enough data is available.';connect()}
+function stop(){running=false;clearTimeout(timer);if(ws){ws.onclose=null;ws.close();ws=null}status('STOPPED',false);$('start').disabled=false;$('stop').disabled=true;$('analyze').disabled=true;$('aiState').textContent='STOPPED';$('feednote').textContent='Stopped. Press START to reconnect.'}
+function render(){let n=Number($('sample').value),a=ticks.slice(-n),c=Array(10).fill(0);a.forEach(x=>c[x.d]++);$('range').textContent='Last '+n+' ticks';$('total').textContent=ticks.length;$('digitNow').textContent=a.length?a[a.length-1].d:'—';$('price').textContent=a.length?a[a.length-1].q.toFixed(pip):'—';$('updated').textContent=a.length?new Date(a[a.length-1].t*1000).toLocaleTimeString():'—';let ev=a.filter(x=>x.d%2===0).length,od=a.length-ev;$('eo').textContent=a.length?Math.round(ev/a.length*100)+'% / '+Math.round(od/a.length*100)+'%':'—';let mv=0;for(let i=1;i<a.length;i++)mv+=Math.abs(a[i].q-a[i-1].q);$('vol').textContent=a.length>1?(mv/(a.length-1)).toFixed(pip):'—';$('digits').innerHTML=c.map((v,d)=>`<div class="digit"><b>${d}</b><small>${a.length?(v/a.length*100).toFixed(1):'0.0'}%</small><div class="bar"><i style="width:${a.length?v/a.length*100:0}%"></i></div></div>`).join('');$('bars').innerHTML=c.map((v,d)=>`<div class="chartrow"><b>${d}</b><div class="track"><i style="width:${v/Math.max(1,...c)*100}%"></i></div><span>${a.length?(v/a.length*100).toFixed(1):'0.0'}%</span></div>`).join('');$('grid').innerHTML='<div class="digits">'+c.map((v,d)=>`<div class="digit"><b>${d}</b><small>${v} ticks</small></div>`).join('')+'</div>';$('stats').innerHTML='<table><tr><th>Digit</th><th>Count</th><th>Share</th></tr>'+c.map((v,d)=>`<tr><td>${d}</td><td>${v}</td><td>${a.length?(v/a.length*100).toFixed(2):'0.00'}%</td></tr>`).join('')+'</table>'}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');['bars','grid','stats'].forEach(k=>$(k).style.display=k===t.dataset.tab?'block':'none')});
+function counts(a){let c=Array(10).fill(0);a.forEach(x=>c[x]++);return c}
+function pick(a,type){let c=counts(a);if(type==='MATCHES'){let d=0;for(let i=1;i<10;i++)if(c[i]>c[d])d=i;return {call:String(d),digit:d}}if(type==='DIFFERS'){let d=0;for(let i=1;i<10;i++)if(c[i]<c[d])d=i;return {call:String(d),digit:d}}let e=a.filter(x=>x%2===0).length,o=a.length-e,side=e>=o?'EVEN':'ODD';return {call:side,side}}
+function win(type,p,d){return type==='MATCHES'?d===p.digit:type==='DIFFERS'?d!==p.digit:type==='EVEN'?d%2===0:d%2!==0}
+function backtest(data,w){let out={};['MATCHES','DIFFERS','EVEN','ODD'].forEach(k=>out[k]={win:0,loss:0});let begin=Math.max(w,data.length-501);for(let i=begin;i<data.length;i++){let train=data.slice(i-w,i),d=data[i];Object.keys(out).forEach(k=>out[k][win(k,pick(train,k),d)?'win':'loss']++)}return out}
+function rate(v){return v.win+v.loss?100*v.win/(v.win+v.loss):0}
+function analyze(){let data=ticks.slice(-Math.max(1000,Number($('sample').value)*4)).map(x=>x.d),w=Number($('sample').value);if(!running)return;if(data.length<w+250){$('aiState').textContent='COLLECTING';$('progressText').textContent=`Need at least ${w+250} ticks; currently ${data.length}.`;return}$('aiState').textContent='ANALYZING';$('progressText').textContent='Testing each strategy on unseen next ticks…';$('progress').style.width='25%';setTimeout(()=>{if(!running)return;let r=backtest(data,w),base={MATCHES:10,DIFFERS:90,EVEN:50,ODD:50};let list=Object.keys(r).map(k=>({k,acc:rate(r[k]),base:base[k],n:r[k].win+r[k].loss,edge:rate(r[k])-base[k]})).sort((a,b)=>b.edge-a.edge);$('progress').style.width='75%';$('backtests').innerHTML=list.map(x=>`<tr><td>${x.k}</td><td>${r[x.k].win}</td><td>${r[x.k].loss}</td><td>${x.acc.toFixed(2)}%</td><td>${x.base}%</td></tr>`).join('');let best=list[0];if(best.n<250||best.edge<=0){pending=null;$('chosen').textContent='NO SIGNAL';$('prediction').textContent='—';$('validation').textContent='Not passed';$('explanation').textContent=`No strategy beat its reference baseline in this sample. Best was ${best.k}: ${best.acc.toFixed(2)}% versus ${best.base}%. No prediction will be issued.`;$('aiState').textContent='NO STRONG SIGNAL'}else{let p=pick(data.slice(-w),best.k);pending={type:best.k,p,time:Date.now()};preds.unshift({time:Date.now(),type:best.k,call:p.call,actual:'—',result:'PENDING'});$('chosen').textContent=best.k;$('prediction').textContent=p.call;$('validation').textContent=best.acc.toFixed(1)+'%';$('explanation').textContent=`${best.k} achieved ${best.acc.toFixed(2)}% in ${best.n} historical one-tick tests, versus ${best.base}% reference. Candidate ${p.call} is selected from the latest ${w} ticks. This is not a guaranteed forecast.`;$('aiState').textContent='CANDIDATE';renderHistory()}$('progress').style.width='100%';$('progressText').textContent='Analysis complete. The result is based on historical validation.'},200)}
+function settle(d,t){if(!pending||t*1000<=pending.time)return;let ok=win(pending.type,pending.p,d),p=preds[0];if(p&&p.result==='PENDING'){p.actual=d;p.result=ok?'WIN':'LOSS'}pending=null;renderHistory()}
+function renderHistory(){let done=preds.filter(p=>p.result!=='PENDING'),wins=done.filter(p=>p.result==='WIN').length;$('history').innerHTML=preds.length?preds.slice(0,30).map(p=>`<tr><td>${new Date(p.time).toLocaleTimeString()}</td><td>${p.type}</td><td>${p.call}</td><td>${p.actual}</td><td class="${p.result==='WIN'?'good':p.result==='LOSS'?'bad':''}">${p.result}</td></tr>`).join(''):'<tr><td colspan="5">No predictions yet.</td></tr>';$('settled').textContent=done.length;$('wins').textContent=wins;$('acc').textContent=done.length?(wins/done.length*100).toFixed(1)+'%':'—'}
+$('start').onclick=start;$('stop').onclick=stop;$('analyze').onclick=analyze;$('clear').onclick=()=>{preds=[];pending=null;renderHistory()};$('market').onchange=()=>{if(running){stop();start()}};$('sample').onchange=render;window.addEventListener('online',()=>{if(running)connect()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&(!ws||ws.readyState!==1))connect()});render();renderHistory();
 })();
-</script>
-</body></html>
+</script></body></html>
